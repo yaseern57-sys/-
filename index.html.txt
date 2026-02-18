@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رمضان مع سوسو 🌙</title>
+<style>
+body {
+  font-family: 'Cairo', sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: #fff;
+  margin: 0;
+  padding: 0;
+}
+.container {
+  max-width: 550px;
+  margin: 50px auto;
+  background: rgba(0,0,0,0.5);
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(0,0,0,0.7);
+}
+h1, h2 {
+  text-align: center;
+  color: #ffd369;
+  text-shadow: 2px 2px 5px #000;
+}
+p {
+  text-align: center;
+  font-size: 1rem;
+  margin-bottom: 20px;
+}
+input[type=text], select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+}
+input[type=checkbox] {
+  margin: 5px 0;
+  transform: scale(1.2);
+}
+button {
+  background: #ffd369;
+  border: none;
+  padding: 12px 20px;
+  width: 100%;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover {
+  background: #e6b843;
+}
+#status {
+  margin-top: 15px;
+  text-align: center;
+  font-weight: bold;
+  color: #00ff7f;
+}
+.page {
+  display: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- الصفحة 1: موافقة -->
+<div class="page" id="page1">
+  <h1>هل توافقين؟ 🤍</h1>
+  <select id="agree" required>
+    <option value="">اختاري</option>
+    <option value="موافقة 🤍">موافقة 🤍</option>
+    <option value="لا">لا</option>
+  </select>
+  <button onclick="nextPage1()">التالي</button>
+</div>
+
+<!-- الصفحة 2: اختيار المسلسلات -->
+<div class="page" id="page2">
+  <h2>وش نتابع؟</h2>
+  <input type="checkbox" name="show" value="شارع الاعشى"> شارع الاعشى<br>
+  <input type="checkbox" name="show" value="حروف مع عزيز"> حروف مع عزيز<br>
+  <input type="checkbox" name="show" value="مسلسل تقترحه"> مسلسل تقترحه<br>
+  <input type="text" id="otherShow" placeholder="إذا عندك مسلسل مقترح">
+  <button onclick="nextPage2()">التالي</button>
+</div>
+
+<!-- الصفحة 3: اختيار الوقت -->
+<div class="page" id="page3">
+  <h2>اختر الوقت</h2>
+  <select id="timeChoice">
+    <option value="10:30">10:30</option>
+    <option value="11:30">11:30</option>
+    <option value="1:00">1:00</option>
+  </select>
+  <input type="text" id="otherTime" placeholder="وقت آخر">
+  <button onclick="nextPage3()">التالي</button>
+</div>
+
+<!-- الصفحة 4: ملخص -->
+<div class="page" id="page4">
+  <h2>ملخص اختيارك</h2>
+  <p id="summary"></p>
+  <button onclick="submitVote()">تأكيد وإرسال 🤍</button>
+</div>
+
+<!-- الصفحة 5: لوحة التحكم -->
+<div class="page" id="page5">
+  <h2>لوحة التحكم</h2>
+  <div id="adminPanel"></div>
+</div>
+
+<p id="status" style="display:none;"></p>
+</div>
+
+<script>
+let vote = {};
+
+// إظهار الصفحة الأولى
+document.getElementById('page1').style.display = 'block';
+
+// الصفحة 1
+function nextPage1() {
+  const agree = document.getElementById("agree").value;
+  if(!agree) { alert("اختاري موافقة أو لا"); return; }
+  vote.agreement = agree;
+  if(agree === "لا") {
+    alert("حسناً، شكراً على الرد 🤍");
+    return;
+  }
+  showPage('page2');
+}
+
+// الصفحة 2
+function nextPage2() {
+  const shows = [];
+  document.querySelectorAll('input[name="show"]:checked').forEach(el => shows.push(el.value));
+  const otherShow = document.getElementById("otherShow").value;
+  if(otherShow) shows.push(otherShow);
+  if(shows.length === 0) { alert("اختاري مسلسل واحد على الأقل"); return; }
+  vote.shows = shows.join(", ");
+  showPage('page3');
+}
+
+// الصفحة 3
+function nextPage3() {
+  const timeChoice = document.getElementById("timeChoice").value;
+  const otherTime = document.getElementById("otherTime").value;
+  vote.time = otherTime ? otherTime : timeChoice;
+  showSummary();
+  showPage('page4');
+}
+
+// الصفحة 4: الملخص
+function showSummary() {
+  let sum = `موافقة: ${vote.agreement}<br>المسلسلات: ${vote.shows}<br>الوقت: ${vote.time}`;
+  document.getElementById('summary').innerHTML = sum;
+}
+
+// إرسال وحفظ النتائج
+function submitVote() {
+  vote.date = new Date().toLocaleString();
+  let votes = JSON.parse(localStorage.getItem("votes")) || [];
+  votes.push(vote);
+  localStorage.setItem("votes", JSON.stringify(votes));
+  document.getElementById('status').style.display='block';
+  document.getElementById('status').innerText='تم الإرسال 🤍';
+  vote = {};
+  showAdminPanel();
+  showPage('page5');
+}
+
+// لوحة التحكم
+function showAdminPanel() {
+  const votes = JSON.parse(localStorage.getItem("votes")) || [];
+  if(votes.length===0) { document.getElementById('adminPanel').innerHTML = "لا توجد اختيارات حتى الآن"; return; }
+  let html = "<ul>";
+  votes.forEach(v => {
+    html += `<li>التاريخ: ${v.date} | الموافقة: ${v.agreement} | المسلسلات: ${v.shows} | الوقت: ${v.time}</li>`;
+  });
+  html += "</ul>";
+  document.getElementById('adminPanel').innerHTML = html;
+}
+
+// دالة لإظهار أي صفحة
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  document.getElementById(id).style.display='block';
+}
+</script>
+</body>
+</html>
